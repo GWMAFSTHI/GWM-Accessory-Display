@@ -30,15 +30,15 @@
         #carStageWrapper.is-fullscreen {
             position: fixed !important;
             inset: 0 !important;
-            z-index: 100 !important;
-            background-color: rgba(15, 23, 42, 0.96) !important;
-            backdrop-filter: blur(12px);
+            z-index: 200 !important;
+            background-color: rgba(15, 23, 42, 0.97) !important;
             display: flex !important;
             flex-direction: column !important;
             align-items: center !important;
             justify-content: center !important;
             gap: 1rem !important;
             padding: 1rem !important;
+            margin-top: 0 !important;
         }
         @media (min-width: 640px) {
             #carStageWrapper.is-fullscreen { padding: 2rem !important; }
@@ -46,18 +46,23 @@
         #carStageWrapper.is-fullscreen #carStageContainer {
             width: 100% !important;
             max-width: 1320px !important;
-            max-height: 75vh !important;
+            height: 72vh !important;
+            max-height: 72vh !important;
+            aspect-ratio: auto !important;
             border-radius: 1.5rem !important;
-            box-shadow: 0 25px 60px -15px rgba(0, 0, 0, 0.7) !important;
+            box-shadow: 0 25px 60px -15px rgba(0, 0, 0, 0.75) !important;
             border: 1px solid rgba(255, 255, 255, 0.15) !important;
         }
         #carStageWrapper.is-fullscreen #closeFullscreenBtn { display: flex !important; }
         #carStageWrapper.is-fullscreen #colorSelectorBar {
             width: 100% !important;
             max-width: 720px !important;
-            background-color: rgba(30, 41, 59, 0.9) !important;
-            border-color: rgba(255, 255, 255, 0.12) !important;
+            background-color: rgba(30, 41, 59, 0.95) !important;
+            border-color: rgba(255, 255, 255, 0.15) !important;
             color: #f8fafc !important;
+        }
+        #carStageWrapper.is-fullscreen #activeColorName {
+            color: #ffffff !important;
         }
         .hotspot-btn:hover .hotspot-tooltip { opacity: 1; transform: translateY(0); pointer-events: auto; }
         .pb-safe-bar { padding-bottom: calc(0.75rem + env(safe-area-inset-bottom)); }
@@ -121,7 +126,7 @@
 
             <!-- Car Stage (Sticky ทั้งบนมือถือและคอมพิวเตอร์) -->
             <section class="lg:col-span-7 xl:col-span-8 sticky top-14 sm:top-16 lg:top-20 z-20">
-                <div class="bg-white/95 backdrop-blur-md rounded-2xl shadow-sm border border-slate-200/80 p-3 sm:p-6 relative overflow-hidden">
+                <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-3 sm:p-6 relative">
                     <div class="flex sm:block items-center justify-between py-0.5 sm:py-1.5 text-left sm:text-center">
                         <div>
                             <span id="modelTitleDisplay" class="text-xl sm:text-3xl md:text-4xl font-black text-slate-900 tracking-wider">-</span>
@@ -137,17 +142,17 @@
                             <div id="hotspotsLayer" class="absolute inset-0 z-20 transition-opacity duration-200"></div>
 
                             <div class="absolute bottom-2 left-2 sm:bottom-3 sm:left-3 z-30 flex items-center gap-1.5 sm:gap-2">
-                                <button onclick="toggleHotspotsVisibility()" class="bg-white/95 backdrop-blur shadow-sm hover:bg-white active:scale-95 text-slate-700 text-[11px] sm:text-xs font-medium px-2 sm:px-2.5 py-1 sm:py-1.5 rounded-lg border border-slate-200 flex items-center gap-1.5 transition">
+                                <button onclick="toggleHotspotsVisibility()" class="bg-white/95 shadow-sm hover:bg-white active:scale-95 text-slate-700 text-[11px] sm:text-xs font-medium px-2 sm:px-2.5 py-1 sm:py-1.5 rounded-lg border border-slate-200 flex items-center gap-1.5 transition">
                                     <span id="eyeIconWrap"><i data-lucide="eye" class="w-3.5 h-3.5 text-slate-500"></i></span>
                                     <span id="toggleHotspotsText">ซ่อนหมุด</span>
                                 </button>
-                                <button onclick="toggleFullscreen()" class="bg-white/95 backdrop-blur shadow-sm hover:bg-white active:scale-95 text-slate-700 text-[11px] sm:text-xs font-medium px-2 sm:px-2.5 py-1 sm:py-1.5 rounded-lg border border-slate-200 flex items-center gap-1.5 transition">
+                                <button onclick="toggleFullscreen()" class="bg-white/95 shadow-sm hover:bg-white active:scale-95 text-slate-700 text-[11px] sm:text-xs font-medium px-2 sm:px-2.5 py-1 sm:py-1.5 rounded-lg border border-slate-200 flex items-center gap-1.5 transition">
                                     <span id="fsIconWrap"><i data-lucide="maximize-2" class="w-3.5 h-3.5 text-slate-500"></i></span>
                                     <span id="fsText">เต็มจอ</span>
                                 </button>
                             </div>
 
-                            <button id="closeFullscreenBtn" onclick="toggleFullscreen()" class="hidden absolute top-4 right-4 z-40 bg-slate-900/80 hover:bg-slate-900 text-white p-2.5 rounded-full shadow-lg backdrop-blur transition items-center justify-center">
+                            <button id="closeFullscreenBtn" onclick="toggleFullscreen()" class="hidden absolute top-4 right-4 z-40 bg-slate-900/80 hover:bg-slate-900 text-white p-2.5 rounded-full shadow-lg transition items-center justify-center">
                                 <i data-lucide="x" class="w-5 h-5"></i>
                             </button>
                         </div>
@@ -241,7 +246,7 @@
     </div>
 
     <!-- Model Picker Modal -->
-    <div id="modelPickerModal" class="fixed inset-0 z-[150] bg-slate-950/70 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4 hidden" onclick="handleBackdropClick(event, 'modelPickerModal')">
+    <div id="modelPickerModal" class="fixed inset-0 z-[250] bg-slate-950/70 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4 hidden" onclick="handleBackdropClick(event, 'modelPickerModal')">
         <div class="bg-white rounded-t-3xl sm:rounded-3xl max-w-lg w-full p-5 sm:p-6 shadow-2xl border border-slate-100 pb-safe-bar" onclick="event.stopPropagation()">
             <div class="w-10 h-1 bg-slate-200 rounded-full mx-auto mb-3 sm:hidden"></div>
             <div class="flex items-center justify-between pb-3 border-b border-slate-100 mb-4">
@@ -253,7 +258,7 @@
     </div>
 
     <!-- Detail Modal พร้อมระบบ Pinch-to-Zoom และปุ่มซูมเข้า-ออก -->
-    <div id="detailModal" onclick="handleBackdropClick(event, 'detailModal')" class="fixed inset-0 z-[150] bg-slate-950/75 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4 hidden">
+    <div id="detailModal" onclick="handleBackdropClick(event, 'detailModal')" class="fixed inset-0 z-[250] bg-slate-950/75 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4 hidden">
         <div class="bg-white rounded-t-3xl sm:rounded-3xl max-w-2xl w-full overflow-hidden shadow-2xl border border-slate-100 max-h-[94vh] flex flex-col" onclick="event.stopPropagation()">
             <div class="p-4 sm:p-6 overflow-y-auto custom-scrollbar">
                 <div class="w-10 h-1 bg-slate-200 rounded-full mx-auto mb-3 sm:hidden"></div>
@@ -272,7 +277,6 @@
                             <img id="zoomTargetImg" src="" alt="Product Preview" class="max-h-full max-w-full object-contain transition-transform duration-150 ease-out origin-center pointer-events-none">
                         </div>
 
-                        <!-- Zoom Controls Bar (PC + Mobile) -->
                         <div class="absolute bottom-2.5 right-2.5 z-20 flex items-center gap-1 bg-slate-900/85 backdrop-blur-md text-white px-2 py-1 rounded-xl shadow-lg border border-white/10">
                             <button type="button" onclick="adjustZoom(-0.5)" title="ซูมออก" class="p-1.5 hover:bg-white/15 active:scale-95 rounded-lg transition">
                                 <i data-lucide="zoom-out" class="w-4 h-4"></i>
@@ -294,7 +298,6 @@
                         </div>
                     </div>
 
-                    <!-- Gallery Thumbnails Strip -->
                     <div id="modalGallery" class="space-y-2"></div>
 
                     <p id="modalDesc" class="text-xs sm:text-sm text-slate-600 leading-relaxed bg-slate-50/90 p-3.5 rounded-2xl border border-slate-100"></p>
@@ -311,8 +314,8 @@
         </div>
     </div>
 
-    <!-- Summary Modal (รายการอุปกรณ์ที่สนใจทั้งหมด) -->
-    <div id="summaryModal" onclick="handleBackdropClick(event, 'summaryModal')" class="fixed inset-0 z-[150] bg-slate-950/70 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4 hidden">
+    <!-- Summary Modal -->
+    <div id="summaryModal" onclick="handleBackdropClick(event, 'summaryModal')" class="fixed inset-0 z-[250] bg-slate-950/70 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4 hidden">
         <div class="bg-white rounded-t-3xl sm:rounded-3xl max-w-md w-full overflow-hidden shadow-2xl border border-slate-100 flex flex-col max-h-[90vh]" onclick="event.stopPropagation()">
             <div class="p-4 sm:p-5 border-b border-slate-100 flex items-center justify-between bg-slate-50/50">
                 <div>
@@ -351,7 +354,7 @@
     </div>
 
     <!-- Toast Notification -->
-    <div id="toast" class="fixed top-16 sm:top-20 right-3 sm:right-5 z-[160] transform transition-all duration-300 translate-y-[-100px] opacity-0 pointer-events-none">
+    <div id="toast" class="fixed top-16 sm:top-20 right-3 sm:right-5 z-[260] transform transition-all duration-300 translate-y-[-100px] opacity-0 pointer-events-none">
         <div class="bg-slate-900 text-white text-xs font-medium px-4 py-2.5 rounded-2xl shadow-xl flex items-center gap-2 border border-slate-800">
             <i data-lucide="check-circle" class="w-4 h-4 text-sky-400"></i>
             <span id="toastMsg">-</span>
@@ -414,7 +417,6 @@
         let hotspotsVisible = true;
         let toastTimer = null;
 
-        // Zoom & Pan State
         let zoomScale = 1;
         let panX = 0;
         let panY = 0;
@@ -444,7 +446,6 @@
             }
         });
 
-        // ลำดับการโหลด: อ่าน data/catalog.json เป็น Source of Truth ก่อนเสมอ แล้วค่อย fallback ไป localStorage
         async function reloadCatalogFromJSON(showNotice = false) {
             const badge = document.getElementById('dataSourceBadge');
             try {
@@ -813,7 +814,6 @@
         }
         function closeModelPickerModal() { document.getElementById('modelPickerModal').classList.add('hidden'); }
 
-        // Detail Modal + Interactive Zoom & Gallery
         function openDetailModal(id, keepZoom = false) {
             const item = (currentModel.accessories || []).find(a => a.id === id);
             if (!item) return;
@@ -904,20 +904,17 @@
             const viewport = document.getElementById('zoomViewport');
             if (!viewport) return;
 
-            // ดับเบิลคลิกเพื่อซูมเข้า/ออกบน PC
             viewport.addEventListener('dblclick', () => {
                 if (zoomScale > 1) resetZoom();
                 else { zoomScale = 2.2; applyZoomTransform(); }
             });
 
-            // Mouse Wheel Zoom บน PC
             viewport.addEventListener('wheel', (e) => {
                 e.preventDefault();
                 const delta = e.deltaY < 0 ? 0.35 : -0.35;
                 adjustZoom(delta);
             }, { passive: false });
 
-            // Mouse Drag Pan เมื่อซูมเข้าแล้ว
             viewport.addEventListener('mousedown', (e) => {
                 if (zoomScale <= 1) return;
                 isDraggingPan = true;
@@ -934,7 +931,6 @@
 
             window.addEventListener('mouseup', () => { isDraggingPan = false; });
 
-            // Touch Pinch-to-Zoom และลากนิ้วเลื่อนดูรูปบนมือถือ
             viewport.addEventListener('touchstart', (e) => {
                 if (e.touches.length === 2) {
                     initialPinchDist = Math.hypot(
