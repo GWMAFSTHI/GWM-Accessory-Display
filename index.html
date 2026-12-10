@@ -36,20 +36,20 @@
             flex-direction: column !important;
             align-items: center !important;
             justify-content: center !important;
-            gap: 1rem !important;
-            padding: 1rem !important;
+            gap: 0.75rem !important;
+            padding: 0.75rem max(0.75rem, env(safe-area-inset-right)) 0.75rem max(0.75rem, env(safe-area-inset-left)) !important;
             margin-top: 0 !important;
         }
         @media (min-width: 640px) {
-            #carStageWrapper.is-fullscreen { padding: 2rem !important; }
+            #carStageWrapper.is-fullscreen { padding: 1.5rem !important; }
         }
         #carStageWrapper.is-fullscreen #carStageContainer {
             width: 100% !important;
             max-width: 1320px !important;
-            height: 72vh !important;
-            max-height: 72vh !important;
+            height: 70dvh !important;
+            max-height: 70dvh !important;
             aspect-ratio: auto !important;
-            border-radius: 1.5rem !important;
+            border-radius: 1.25rem !important;
             box-shadow: 0 25px 60px -15px rgba(0, 0, 0, 0.75) !important;
             border: 1px solid rgba(255, 255, 255, 0.15) !important;
         }
@@ -61,25 +61,83 @@
             border-color: rgba(255, 255, 255, 0.15) !important;
             color: #f8fafc !important;
         }
-        #carStageWrapper.is-fullscreen #activeColorName {
-            color: #ffffff !important;
-        }
+        #carStageWrapper.is-fullscreen #activeColorName { color: #ffffff !important; }
         .hotspot-btn:hover .hotspot-tooltip { opacity: 1; transform: translateY(0); pointer-events: auto; }
-        .pb-safe-bar { padding-bottom: calc(0.75rem + env(safe-area-inset-bottom)); }
+        .pb-safe-bar { padding-bottom: calc(0.65rem + env(safe-area-inset-bottom)); }
+        .px-safe {
+            padding-left: max(0.75rem, env(safe-area-inset-left));
+            padding-right: max(0.75rem, env(safe-area-inset-right));
+        }
         #zoomViewport { touch-action: none; }
+
+        /* โหมดแนวตั้งบนมือถือ: จำกัดความสูงรูปรถไม่ให้กินจอมากเกินไป */
+        @media (max-width: 1023px) and (orientation: portrait) {
+            #carStageContainer {
+                max-height: 34dvh;
+            }
+        }
+
+        /* โหมดแนวนอนบนมือถือ (เช่น iPhone Landscape): สลับเป็น 2 คอลัมน์ซ้าย-ขวาอัตโนมัติ */
+        @media (orientation: landscape) and (max-height: 540px) {
+            #topHeaderInner { height: 2.75rem !important; }
+            #configuratorView {
+                padding-top: 0.5rem !important;
+                padding-bottom: 4rem !important;
+            }
+            #backToHubRow { display: none !important; }
+            #configuratorGrid {
+                display: grid !important;
+                grid-template-columns: 1.15fr 0.85fr !important;
+                gap: 0.75rem !important;
+                align-items: start !important;
+            }
+            #carStageSection {
+                position: sticky !important;
+                top: 3.25rem !important;
+            }
+            #carStageCard { padding: 0.5rem !important; }
+            #carStageHeader { display: none !important; }
+            #carStageWrapper { margin-top: 0 !important; }
+            #carStageContainer {
+                aspect-ratio: auto !important;
+                height: calc(100dvh - 10.5rem) !important;
+                max-height: calc(100dvh - 10.5rem) !important;
+                min-height: 150px !important;
+            }
+            #colorSelectorBar {
+                margin-top: 0.4rem !important;
+                padding: 0.35rem 0.6rem !important;
+                flex-direction: row !important;
+                align-items: center !important;
+            }
+            #itemsPanelCard {
+                padding: 0.6rem !important;
+                height: calc(100dvh - 6.75rem) !important;
+                max-height: calc(100dvh - 6.75rem) !important;
+            }
+            #itemsContainer { overflow-y: auto !important; }
+            #bottomSummaryBar {
+                padding-top: 0.35rem !important;
+                padding-bottom: calc(0.35rem + env(safe-area-inset-bottom)) !important;
+            }
+            #carStageWrapper.is-fullscreen #carStageContainer {
+                height: 68dvh !important;
+                max-height: 68dvh !important;
+            }
+        }
     </style>
 </head>
 <body class="bg-slate-100 text-slate-800 antialiased min-h-screen flex flex-col">
 
     <!-- Top Navigation Header -->
     <header class="bg-slate-900 text-white sticky top-0 z-40 shadow-md">
-        <div class="max-w-7xl mx-auto px-3.5 sm:px-6 lg:px-8 h-14 sm:h-16 flex items-center justify-between gap-2">
+        <div id="topHeaderInner" class="max-w-7xl mx-auto px-safe sm:px-6 lg:px-8 h-14 sm:h-16 flex items-center justify-between gap-2">
             <div class="flex items-center space-x-2 sm:space-x-2.5 min-w-0">
                 <button onclick="showModelHub()" class="text-xs sm:text-sm font-bold text-slate-200 hover:text-white active:scale-95 transition truncate py-1">
                     หน้ารวมรถ
                 </button>
                 <span id="headerModelSeparator" class="text-slate-600 hidden">/</span>
-                <button id="headerModelBtn" onclick="openModelPickerModal()" class="hidden items-center gap-1.5 bg-slate-800 hover:bg-slate-700 active:scale-95 px-2.5 sm:px-3 py-1.5 rounded-lg border border-slate-700 text-xs sm:text-sm font-bold text-sky-300 transition truncate">
+                <button id="headerModelBtn" onclick="openModelPickerModal()" class="hidden items-center gap-1.5 bg-slate-800 hover:bg-slate-700 active:scale-95 px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-lg border border-slate-700 text-xs sm:text-sm font-bold text-sky-300 transition truncate">
                     <span id="headerModelName">-</span>
                     <i data-lucide="chevron-down" class="w-3.5 h-3.5 text-slate-400"></i>
                 </button>
@@ -87,7 +145,7 @@
 
             <div class="flex items-center space-x-2 flex-shrink-0">
                 <span id="dataSourceBadge" class="hidden md:inline-flex items-center gap-1 text-[11px] bg-slate-800/80 text-slate-400 px-2.5 py-1 rounded-lg border border-slate-700/80"></span>
-                <button onclick="reloadCatalogFromJSON(true)" title="ซิงค์ข้อมูลล่าสุด" class="flex items-center gap-1 text-xs bg-slate-800 hover:bg-slate-700 active:scale-95 text-slate-300 px-2.5 py-1.5 rounded-lg border border-slate-700 transition">
+                <button onclick="reloadCatalogFromJSON(true)" title="ซิงค์ข้อมูลล่าสุด" class="flex items-center gap-1 text-xs bg-slate-800 hover:bg-slate-700 active:scale-95 text-slate-300 px-2.5 py-1 sm:py-1.5 rounded-lg border border-slate-700 transition">
                     <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
                     <span class="hidden sm:inline">ซิงค์</span>
                 </button>
@@ -96,7 +154,7 @@
     </header>
 
     <!-- VIEW 1: หน้ารวมรถทั้งหมดให้ลูกค้าเลือกก่อน -->
-    <section id="modelHubView" class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-10">
+    <section id="modelHubView" class="flex-1 max-w-7xl w-full mx-auto px-safe sm:px-6 lg:px-8 py-6 sm:py-10">
         <div class="text-center max-w-2xl mx-auto mb-7 sm:mb-10">
             <span class="inline-block text-[11px] sm:text-xs font-bold tracking-widest uppercase text-sky-600 bg-sky-50 border border-sky-200 px-3.5 py-1 rounded-full mb-2.5">
                 GWM Genuine Accessories
@@ -113,8 +171,8 @@
     </section>
 
     <!-- VIEW 2: หน้าดูแคตตาล็อกตามรุ่นที่เลือก -->
-    <main id="configuratorView" class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 lg:px-8 py-3 sm:py-6 hidden pb-28 sm:pb-28">
-        <div class="mb-2.5 sm:mb-4 flex items-center justify-between gap-2">
+    <main id="configuratorView" class="flex-1 max-w-7xl w-full mx-auto px-safe sm:px-6 lg:px-8 py-3 sm:py-6 hidden pb-28 sm:pb-28">
+        <div id="backToHubRow" class="mb-2.5 sm:mb-4 flex items-center justify-between gap-2">
             <button onclick="showModelHub()" class="inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-slate-600 hover:text-sky-600 active:scale-95 bg-white px-3 py-1.5 sm:py-2 rounded-xl border border-slate-200 shadow-xs transition">
                 <i data-lucide="arrow-left" class="w-4 h-4"></i>
                 <span>กลับหน้ารวมรถ</span>
@@ -122,12 +180,12 @@
             <span id="modelTaglineBadge" class="text-[11px] sm:text-xs text-slate-500 truncate"></span>
         </div>
 
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-6 items-start">
+        <div id="configuratorGrid" class="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-6 items-start">
 
-            <!-- Car Stage (Sticky ทั้งบนมือถือและคอมพิวเตอร์) -->
-            <section class="lg:col-span-7 xl:col-span-8 sticky top-14 sm:top-16 lg:top-20 z-20">
-                <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-3 sm:p-6 relative">
-                    <div class="flex sm:block items-center justify-between py-0.5 sm:py-1.5 text-left sm:text-center">
+            <!-- Car Stage -->
+            <section id="carStageSection" class="lg:col-span-7 xl:col-span-8 sticky top-14 sm:top-16 lg:top-20 z-20">
+                <div id="carStageCard" class="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-3 sm:p-6 relative">
+                    <div id="carStageHeader" class="flex sm:block items-center justify-between py-0.5 sm:py-1.5 text-left sm:text-center">
                         <div>
                             <span id="modelTitleDisplay" class="text-xl sm:text-3xl md:text-4xl font-black text-slate-900 tracking-wider">-</span>
                             <p class="text-[10px] sm:text-xs font-bold text-sky-600 tracking-widest uppercase">GWM Genuine Accessories</p>
@@ -152,7 +210,7 @@
                                 </button>
                             </div>
 
-                            <button id="closeFullscreenBtn" onclick="toggleFullscreen()" class="hidden absolute top-4 right-4 z-40 bg-slate-900/80 hover:bg-slate-900 text-white p-2.5 rounded-full shadow-lg transition items-center justify-center">
+                            <button id="closeFullscreenBtn" onclick="toggleFullscreen()" class="hidden absolute top-3 right-3 z-40 bg-slate-900/80 hover:bg-slate-900 text-white p-2.5 rounded-full shadow-lg transition items-center justify-center">
                                 <i data-lucide="x" class="w-5 h-5"></i>
                             </button>
                         </div>
@@ -166,11 +224,11 @@
                                 </div>
                                 <span id="activeColorTrim" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-sky-100 text-sky-700 whitespace-nowrap flex-shrink-0">-</span>
                             </div>
-                            <div id="colorSwatches" class="flex items-center gap-2 sm:gap-2.5 overflow-x-auto no-scrollbar py-0.5"></div>
+                            <div id="colorSwatches" class="flex items-center gap-2 sm:gap-2.5 overflow-x-auto no-scrollbar py-0.5 flex-shrink-0"></div>
                         </div>
                     </div>
 
-                    <div class="hidden sm:flex items-center justify-between gap-2 text-xs text-slate-500 pt-3 border-t border-slate-100 mt-3.5">
+                    <div class="hidden lg:flex items-center justify-between gap-2 text-xs text-slate-500 pt-3 border-t border-slate-100 mt-3.5">
                         <div class="flex items-center gap-3">
                             <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-sky-500 inline-block shadow-sm"></span> ยังไม่เลือก</span>
                             <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-blue-600 inline-block shadow-sm"></span> เลือกแล้ว</span>
@@ -185,33 +243,33 @@
 
             <!-- Items List -->
             <section class="lg:col-span-5 xl:col-span-4 space-y-4">
-                <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-3.5 sm:p-5 flex flex-col lg:h-[750px] lg:max-h-[82vh]">
-                    <div class="relative mb-2.5 sm:mb-3">
+                <div id="itemsPanelCard" class="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-3.5 sm:p-5 flex flex-col lg:h-[750px] lg:max-h-[82vh]">
+                    <div class="relative mb-2 sm:mb-3">
                         <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
-                        <input type="text" id="searchInput" placeholder="ค้นหาอุปกรณ์ตกแต่ง..." oninput="handleSearch(this.value)" class="w-full bg-slate-50 text-slate-800 placeholder-slate-400 text-sm pl-9 pr-8 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-sky-500 focus:bg-white transition">
+                        <input type="text" id="searchInput" placeholder="ค้นหาอุปกรณ์ตกแต่ง..." oninput="handleSearch(this.value)" class="w-full bg-slate-50 text-slate-800 placeholder-slate-400 text-xs sm:text-sm pl-9 pr-8 py-2 sm:py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-sky-500 focus:bg-white transition">
                         <button id="clearSearchBtn" onclick="clearSearch()" class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 p-1">
                             <i data-lucide="x" class="w-4 h-4"></i>
                         </button>
                     </div>
 
                     <div class="flex items-center space-x-1.5 p-1 bg-slate-100 rounded-xl mb-2 text-xs font-semibold">
-                        <button onclick="setFilter('all')" id="tab-all" class="flex-1 py-2 sm:py-1.5 rounded-lg text-white bg-sky-600 shadow-sm transition">ทั้งหมด</button>
-                        <button onclick="setFilter('exterior')" id="tab-exterior" class="flex-1 py-2 sm:py-1.5 rounded-lg text-slate-600 hover:text-slate-900 transition">ภายนอก</button>
-                        <button onclick="setFilter('interior')" id="tab-interior" class="flex-1 py-2 sm:py-1.5 rounded-lg text-slate-600 hover:text-slate-900 transition">ภายใน</button>
+                        <button onclick="setFilter('all')" id="tab-all" class="flex-1 py-1.5 rounded-lg text-white bg-sky-600 shadow-sm transition">ทั้งหมด</button>
+                        <button onclick="setFilter('exterior')" id="tab-exterior" class="flex-1 py-1.5 rounded-lg text-slate-600 hover:text-slate-900 transition">ภายนอก</button>
+                        <button onclick="setFilter('interior')" id="tab-interior" class="flex-1 py-1.5 rounded-lg text-slate-600 hover:text-slate-900 transition">ภายใน</button>
                     </div>
 
-                    <div class="flex items-center justify-between gap-2 mb-3">
-                        <button type="button" onclick="selectAllFilteredItems()" class="flex-1 text-xs font-bold bg-sky-50 hover:bg-sky-100 active:scale-[0.99] text-sky-700 border border-sky-200 py-2 px-2.5 rounded-xl flex items-center justify-center gap-1.5 transition">
+                    <div class="flex items-center justify-between gap-2 mb-2.5">
+                        <button type="button" onclick="selectAllFilteredItems()" class="flex-1 text-xs font-bold bg-sky-50 hover:bg-sky-100 active:scale-[0.99] text-sky-700 border border-sky-200 py-1.5 px-2.5 rounded-xl flex items-center justify-center gap-1.5 transition">
                             <i data-lucide="check-square" class="w-3.5 h-3.5"></i>
                             <span>เลือกทุกชิ้น</span>
                         </button>
-                        <button type="button" onclick="clearAllSelectedItems()" class="flex-1 text-xs font-semibold bg-slate-50 hover:bg-slate-100 active:scale-[0.99] text-slate-600 border border-slate-200 py-2 px-2.5 rounded-xl flex items-center justify-center gap-1.5 transition">
+                        <button type="button" onclick="clearAllSelectedItems()" class="flex-1 text-xs font-semibold bg-slate-50 hover:bg-slate-100 active:scale-[0.99] text-slate-600 border border-slate-200 py-1.5 px-2.5 rounded-xl flex items-center justify-center gap-1.5 transition">
                             <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
                             <span>ล้างที่เลือก</span>
                         </button>
                     </div>
 
-                    <div id="itemsContainer" class="flex-1 lg:overflow-y-auto space-y-2.5 lg:pr-1 custom-scrollbar"></div>
+                    <div id="itemsContainer" class="flex-1 lg:overflow-y-auto space-y-2 lg:pr-1 custom-scrollbar"></div>
                 </div>
             </section>
 
@@ -219,14 +277,14 @@
     </main>
 
     <!-- Bottom Sticky Budget Calculator Bar -->
-    <div id="bottomSummaryBar" class="fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur-md border-t border-slate-200 shadow-[0_-8px_25px_-5px_rgba(15,23,42,0.08)] pt-2.5 px-3.5 sm:px-8 pb-safe-bar hidden">
+    <div id="bottomSummaryBar" class="fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur-md border-t border-slate-200 shadow-[0_-8px_25px_-5px_rgba(15,23,42,0.08)] pt-2 px-safe sm:px-8 pb-safe-bar hidden">
         <div class="max-w-7xl mx-auto flex items-center justify-between gap-3">
             <div class="flex items-center gap-3 sm:gap-6 min-w-0">
                 <div class="flex-shrink-0">
                     <span class="text-[10px] sm:text-[11px] text-slate-400 block leading-tight">อุปกรณ์ที่สนใจ</span>
                     <span class="text-xs sm:text-base font-bold text-slate-800"><span id="selectedCount" class="text-sky-600 font-black">0</span> <span class="text-[11px] sm:text-xs font-medium text-slate-500">รายการ</span></span>
                 </div>
-                <div class="h-7 w-px bg-slate-200 flex-shrink-0"></div>
+                <div class="h-6 sm:h-7 w-px bg-slate-200 flex-shrink-0"></div>
                 <div class="min-w-0">
                     <span class="text-[10px] sm:text-[11px] text-slate-400 block leading-tight">งบประมาณรวมที่คำนวณ</span>
                     <span class="text-base sm:text-2xl font-black text-slate-900 truncate block"><span id="totalPrice" class="text-sky-600">0</span> <span class="text-xs sm:text-sm font-bold text-slate-500">บาท</span></span>
@@ -234,10 +292,10 @@
             </div>
 
             <div class="flex items-center gap-1.5 sm:gap-2 flex-shrink-0">
-                <button onclick="clearAllSelectedItems()" class="hidden sm:inline-flex text-xs font-medium text-slate-500 hover:text-slate-800 px-3 py-2.5 rounded-xl hover:bg-slate-100 transition">
+                <button onclick="clearAllSelectedItems()" class="hidden sm:inline-flex text-xs font-medium text-slate-500 hover:text-slate-800 px-3 py-2 rounded-xl hover:bg-slate-100 transition">
                     ล้างรายการ
                 </button>
-                <button onclick="openSummaryModal()" class="bg-sky-600 hover:bg-sky-500 active:scale-95 text-white text-xs sm:text-sm font-bold px-3.5 sm:px-5 py-2.5 rounded-xl shadow-md shadow-sky-600/20 flex items-center gap-1.5 transition whitespace-nowrap">
+                <button onclick="openSummaryModal()" class="bg-sky-600 hover:bg-sky-500 active:scale-95 text-white text-xs sm:text-sm font-bold px-3.5 sm:px-5 py-2 sm:py-2.5 rounded-xl shadow-md shadow-sky-600/20 flex items-center gap-1.5 transition whitespace-nowrap">
                     <span>ดูรายการที่เลือก</span>
                     <i data-lucide="chevron-up" class="w-4 h-4"></i>
                 </button>
@@ -253,13 +311,13 @@
                 <h3 class="text-base sm:text-lg font-bold text-slate-900">สลับรุ่นรถยนต์</h3>
                 <button onclick="closeModelPickerModal()" class="text-slate-400 hover:text-slate-600 p-1.5 rounded-full hover:bg-slate-100"><i data-lucide="x" class="w-5 h-5"></i></button>
             </div>
-            <div id="modelListContainer" class="space-y-2.5 max-h-[60vh] overflow-y-auto custom-scrollbar pr-1"></div>
+            <div id="modelListContainer" class="space-y-2.5 max-h-[60dvh] overflow-y-auto custom-scrollbar pr-1"></div>
         </div>
     </div>
 
     <!-- Detail Modal พร้อมระบบ Pinch-to-Zoom และปุ่มซูมเข้า-ออก -->
     <div id="detailModal" onclick="handleBackdropClick(event, 'detailModal')" class="fixed inset-0 z-[250] bg-slate-950/75 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4 hidden">
-        <div class="bg-white rounded-t-3xl sm:rounded-3xl max-w-2xl w-full overflow-hidden shadow-2xl border border-slate-100 max-h-[94vh] flex flex-col" onclick="event.stopPropagation()">
+        <div class="bg-white rounded-t-3xl sm:rounded-3xl max-w-2xl w-full overflow-hidden shadow-2xl border border-slate-100 max-h-[94dvh] flex flex-col" onclick="event.stopPropagation()">
             <div class="p-4 sm:p-6 overflow-y-auto custom-scrollbar">
                 <div class="w-10 h-1 bg-slate-200 rounded-full mx-auto mb-3 sm:hidden"></div>
                 <div class="flex items-start justify-between pb-3 border-b border-slate-100">
@@ -273,7 +331,7 @@
                 <!-- Interactive Zoom Image Stage -->
                 <div class="my-3.5 space-y-2.5">
                     <div class="relative rounded-2xl bg-slate-50 border border-slate-200/80 overflow-hidden select-none">
-                        <div id="zoomViewport" class="w-full aspect-[16/10] sm:aspect-video flex items-center justify-center overflow-hidden cursor-grab active:cursor-grabbing relative">
+                        <div id="zoomViewport" class="w-full aspect-[16/10] sm:aspect-video max-h-[48dvh] flex items-center justify-center overflow-hidden cursor-grab active:cursor-grabbing relative">
                             <img id="zoomTargetImg" src="" alt="Product Preview" class="max-h-full max-w-full object-contain transition-transform duration-150 ease-out origin-center pointer-events-none">
                         </div>
 
@@ -316,7 +374,7 @@
 
     <!-- Summary Modal -->
     <div id="summaryModal" onclick="handleBackdropClick(event, 'summaryModal')" class="fixed inset-0 z-[250] bg-slate-950/70 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4 hidden">
-        <div class="bg-white rounded-t-3xl sm:rounded-3xl max-w-md w-full overflow-hidden shadow-2xl border border-slate-100 flex flex-col max-h-[90vh]" onclick="event.stopPropagation()">
+        <div class="bg-white rounded-t-3xl sm:rounded-3xl max-w-md w-full overflow-hidden shadow-2xl border border-slate-100 flex flex-col max-h-[90dvh]" onclick="event.stopPropagation()">
             <div class="p-4 sm:p-5 border-b border-slate-100 flex items-center justify-between bg-slate-50/50">
                 <div>
                     <div class="w-10 h-1 bg-slate-200 rounded-full mx-auto mb-2 sm:hidden"></div>
@@ -354,7 +412,7 @@
     </div>
 
     <!-- Toast Notification -->
-    <div id="toast" class="fixed top-16 sm:top-20 right-3 sm:right-5 z-[260] transform transition-all duration-300 translate-y-[-100px] opacity-0 pointer-events-none">
+    <div id="toast" class="fixed top-14 sm:top-20 right-3 sm:right-5 z-[260] transform transition-all duration-300 translate-y-[-100px] opacity-0 pointer-events-none">
         <div class="bg-slate-900 text-white text-xs font-medium px-4 py-2.5 rounded-2xl shadow-xl flex items-center gap-2 border border-slate-800">
             <i data-lucide="check-circle" class="w-4 h-4 text-sky-400"></i>
             <span id="toastMsg">-</span>
@@ -707,12 +765,12 @@
                 const media = getItemMediaForColor(item, selectedColorId);
                 const hasOverlay = Boolean(media.overlay);
                 const card = document.createElement('div');
-                card.className = `p-3 rounded-2xl border transition-all flex items-center justify-between gap-3 ${
+                card.className = `p-2.5 sm:p-3 rounded-2xl border transition-all flex items-center justify-between gap-2.5 sm:gap-3 ${
                     isSelected ? 'bg-sky-50/80 border-sky-300 shadow-xs' : 'bg-slate-50/70 hover:bg-slate-50 border-slate-200/70'
                 }`;
                 card.innerHTML = `
-                    <div class="flex items-center space-x-3 flex-1 min-w-0 cursor-pointer py-0.5" onclick="openDetailModal('${item.id}')">
-                        <div class="w-12 h-12 rounded-xl bg-white border border-slate-200/80 overflow-hidden flex-shrink-0 flex items-center justify-center p-1 relative">
+                    <div class="flex items-center space-x-2.5 sm:space-x-3 flex-1 min-w-0 cursor-pointer py-0.5" onclick="openDetailModal('${item.id}')">
+                        <div class="w-11 h-11 sm:w-12 sm:h-12 rounded-xl bg-white border border-slate-200/80 overflow-hidden flex-shrink-0 flex items-center justify-center p-1 relative">
                             <img src="${media.thumb}" alt="${item.name}" class="w-full h-full object-contain" onerror="this.src='data:image/svg+xml;utf8,<svg xmlns=\\'http://www.w3.org/2000/svg\\' width=\\'48\\' height=\\'48\\' fill=\\'%23cbd5e1\\'><rect width=\\'48\\' height=\\'48\\'/></svg>'">
                             ${hasOverlay ? '<span title="แสดงภาพซ้อนบนรถได้" class="absolute bottom-0.5 right-0.5 w-2 h-2 rounded-full bg-sky-500 ring-1 ring-white"></span>' : ''}
                         </div>
@@ -724,8 +782,8 @@
                             </div>
                         </div>
                     </div>
-                    <button type="button" onclick="toggleItemSelect('${item.id}')" aria-label="เลือก ${item.name}" class="relative inline-flex h-7 w-12 flex-shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ${isSelected ? 'bg-sky-600' : 'bg-slate-200'}">
-                        <span class="inline-block h-6 w-6 transform rounded-full bg-white shadow transition duration-200 ${isSelected ? 'translate-x-5' : 'translate-x-0'}"></span>
+                    <button type="button" onclick="toggleItemSelect('${item.id}')" aria-label="เลือก ${item.name}" class="relative inline-flex h-6 w-11 sm:h-7 sm:w-12 flex-shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ${isSelected ? 'bg-sky-600' : 'bg-slate-200'}">
+                        <span class="inline-block h-5 w-5 sm:h-6 sm:w-6 transform rounded-full bg-white shadow transition duration-200 ${isSelected ? 'translate-x-5' : 'translate-x-0'}"></span>
                     </button>
                 `;
                 container.appendChild(card);
@@ -1070,7 +1128,7 @@
         function setFilter(f) {
             currentFilter = f;
             ['all', 'exterior', 'interior'].forEach(tab => {
-                document.getElementById(`tab-${tab}`).className = tab === f ? 'flex-1 py-2 sm:py-1.5 rounded-lg text-white bg-sky-600 shadow-sm' : 'flex-1 py-2 sm:py-1.5 rounded-lg text-slate-600 hover:text-slate-900';
+                document.getElementById(`tab-${tab}`).className = tab === f ? 'flex-1 py-1.5 rounded-lg text-white bg-sky-600 shadow-sm' : 'flex-1 py-1.5 rounded-lg text-slate-600 hover:text-slate-900';
             });
             renderItems();
         }
